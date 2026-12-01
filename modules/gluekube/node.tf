@@ -107,11 +107,14 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
     size         = local.disk_gb
   }
 
-  # Empty drive the seed ISO is attached to. Optional: on a free slot the
-  # bootstrap leaves an empty CD-ROM behind.
-  cdrom {
-    interface = "ide0"
-    file_id   = "none"
+  # Empty drive the seed ISO is attached to (bootstrap path only). Optional: on a free slot
+  # the bootstrap leaves an empty CD-ROM behind.
+  dynamic "cdrom" {
+    for_each = var.cloudinit_bootstrap ? [1] : []
+    content {
+      interface = "ide0"
+      file_id   = "none"
+    }
   }
 
   efi_disk {
@@ -199,7 +202,13 @@ resource "proxmox_cloudinit_bootstrap" "multi_nic" {
   })
 
   lifecycle {
+    # Bootstrap a replaced VM again. Use the VM's id: the whole VM would also trigger on in-place updates.
     replace_triggered_by = [proxmox_virtual_environment_vm.cluster_node[each.key].id]
+
+    # cloud-init reads the seed only on first boot, and the provider fails the apply on any change to
+    # it. Existing nodes keep their seed (like the legacy snippet's ignore_changes = [source_raw]);
+    # only nodes created or replaced later get the current content.
+    ignore_changes = [user_data, meta_data, network_config, vendor_data]
   }
 }
 

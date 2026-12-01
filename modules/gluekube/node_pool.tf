@@ -1,10 +1,12 @@
 locals {
   # Bootstrapped VMs are created stopped, so the VM resource has no addresses at create time;
-  # the bootstrap resource reports them once cloud-init has finished.
+  # the bootstrap resource reports them once cloud-init has finished. It waits only 2 minutes for
+  # every NIC to get an address and then just warns, so a lookup can miss: null here, and the
+  # precondition on autoglue_server turns that into an actionable error.
   node_ips = {
     for k in local.nodes : k => var.cloudinit_bootstrap ? {
-      private = proxmox_cloudinit_bootstrap.multi_nic[k].ipv4_addresses["eth0"][0]
-      public  = proxmox_cloudinit_bootstrap.multi_nic[k].ipv4_addresses[var.subnet == "public" ? "eth1" : "eth0"][0]
+      private = try(proxmox_cloudinit_bootstrap.multi_nic[k].ipv4_addresses["eth0"][0], null)
+      public  = try(proxmox_cloudinit_bootstrap.multi_nic[k].ipv4_addresses[var.subnet == "public" ? "eth1" : "eth0"][0], null)
       } : {
       private = proxmox_virtual_environment_vm.cluster_node[k].ipv4_addresses[index(proxmox_virtual_environment_vm.cluster_node[k].network_interface_names, "eth0")][0]
       public  = proxmox_virtual_environment_vm.cluster_node[k].ipv4_addresses[index(proxmox_virtual_environment_vm.cluster_node[k].network_interface_names, var.subnet == "public" ? "eth1" : "eth0")][0]
@@ -20,6 +22,13 @@ resource "autoglue_server" "node" {
   role               = var.role
   ssh_key_id         = autoglue_ssh_key.ssh_key.id
   ssh_user           = "cluster"
+
+  lifecycle {
+    precondition {
+      condition     = local.node_ips[each.key].private != null && local.node_ips[each.key].public != null
+      error_message = "${var.role}-${var.name}-${each.key} was bootstrapped, but the guest agent has not reported an IPv4 address on every interface yet (slow DHCP?). Run apply again: the refresh picks the addresses up."
+    }
+  }
 }
 
 
