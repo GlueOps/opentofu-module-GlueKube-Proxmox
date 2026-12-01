@@ -81,6 +81,8 @@ variable "node_pools" {
     }))
     attached         = optional(bool, true)
     waggle_slot_name = string
+    # Only enable on new pools; see modules/gluekube.
+    cloudinit_bootstrap = optional(bool, false)
 
   }))
 

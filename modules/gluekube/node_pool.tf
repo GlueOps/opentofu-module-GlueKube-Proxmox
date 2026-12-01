@@ -1,17 +1,25 @@
+locals {
+  # Bootstrapped VMs are created stopped, so the VM resource has no addresses at create time;
+  # the bootstrap resource reports them once cloud-init has finished.
+  node_ips = {
+    for k in local.nodes : k => var.cloudinit_bootstrap ? {
+      private = proxmox_cloudinit_bootstrap.multi_nic[k].ipv4_addresses["eth0"][0]
+      public  = proxmox_cloudinit_bootstrap.multi_nic[k].ipv4_addresses[var.subnet == "public" ? "eth1" : "eth0"][0]
+      } : {
+      private = proxmox_virtual_environment_vm.cluster_node[k].ipv4_addresses[index(proxmox_virtual_environment_vm.cluster_node[k].network_interface_names, "eth0")][0]
+      public  = proxmox_virtual_environment_vm.cluster_node[k].ipv4_addresses[index(proxmox_virtual_environment_vm.cluster_node[k].network_interface_names, var.subnet == "public" ? "eth1" : "eth0")][0]
+    }
+  }
+}
+
 resource "autoglue_server" "node" {
-  for_each = toset([for i in range(0, var.node_count) : tostring(i)])
-  hostname = "${var.role}-${var.name}-${each.key}"
-  private_ip_address = proxmox_virtual_environment_vm.cluster_node[each.key].ipv4_addresses[
-    index(proxmox_virtual_environment_vm.cluster_node[each.key].network_interface_names, "eth0")
-  ][0]
-  public_ip_address = var.subnet == "public" ? proxmox_virtual_environment_vm.cluster_node[each.key].ipv4_addresses[
-    index(proxmox_virtual_environment_vm.cluster_node[each.key].network_interface_names, "eth1")
-    ][0] : proxmox_virtual_environment_vm.cluster_node[each.key].ipv4_addresses[
-    index(proxmox_virtual_environment_vm.cluster_node[each.key].network_interface_names, "eth0")
-  ][0]
-  role       = var.role
-  ssh_key_id = autoglue_ssh_key.ssh_key.id
-  ssh_user   = "cluster"
+  for_each           = toset([for i in range(0, var.node_count) : tostring(i)])
+  hostname           = "${var.role}-${var.name}-${each.key}"
+  private_ip_address = local.node_ips[each.key].private
+  public_ip_address  = local.node_ips[each.key].public
+  role               = var.role
+  ssh_key_id         = autoglue_ssh_key.ssh_key.id
+  ssh_user           = "cluster"
 }
 
 

@@ -61,6 +61,11 @@ resource "proxmox_virtual_environment_file" "bastion_cloud_init" {
     data      = module.bastion_cloud_init[0].user_data
     file_name = "${var.autoglue.autoglue_cluster_name}-bastion-cloud-init.yaml"
   }
+
+  # cloud-init only reads this on first boot; a content change would otherwise replace the bastion.
+  lifecycle {
+    ignore_changes = [source_raw]
+  }
 }
 
 

@@ -80,3 +80,9 @@ variable "captain_domain" {
   type        = string
   description = "The cluster's captain domain. Used to derive a deterministic, per-cluster Proxmox vm_id prefix."
 }
+
+variable "cloudinit_bootstrap" {
+  type        = bool
+  default     = false
+  description = "Bootstrap nodes with proxmox_cloudinit_bootstrap (seed ISO on first boot) instead of a Proxmox cloud-init snippet. Only enable it on a new pool: the bootstrap resource can't adopt a VM that is already running."
+}

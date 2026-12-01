@@ -14,6 +14,7 @@ module "node_pool" {
   waggle_datacenter_id   = var.waggle_datacenter_id
   waggle_slot_name       = each.value.waggle_slot_name
   captain_domain         = var.autoglue.route_53_config.domain_name
+  cloudinit_bootstrap    = each.value.cloudinit_bootstrap
 }
 
 resource "autoglue_cluster_node_pools" "autoglue_cluster_node_pools" {

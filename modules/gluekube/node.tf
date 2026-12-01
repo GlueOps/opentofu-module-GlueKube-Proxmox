@@ -53,8 +53,14 @@ module "cloud_init" {
   ]
 }
 
+locals {
+  nodes = toset([for i in range(0, var.node_count) : tostring(i)])
+}
+
+# Legacy path: pools created before proxmox_cloudinit_bootstrap keep their snippet. Proxmox
+# regenerates the cloud-init drive from it on every start, so deleting it breaks the next boot.
 resource "proxmox_virtual_environment_file" "node_cloud_init" {
-  for_each     = toset([for i in range(0, var.node_count) : tostring(i)])
+  for_each     = var.cloudinit_bootstrap ? toset([]) : local.nodes
   content_type = "snippets"
   datastore_id = "local"
   node_name    = module.waggle.nodes_placement_targets[each.key].node
@@ -68,8 +74,6 @@ resource "proxmox_virtual_environment_file" "node_cloud_init" {
     ignore_changes = [node_name, source_raw]
   }
 }
-
-
 
 resource "proxmox_virtual_environment_vm" "cluster_node" {
   for_each  = toset([for i in range(0, var.node_count) : tostring(i)])
@@ -103,31 +107,43 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
     size         = local.disk_gb
   }
 
+  # Empty drive the seed ISO is attached to. Optional: on a free slot the
+  # bootstrap leaves an empty CD-ROM behind.
+  cdrom {
+    interface = "ide0"
+    file_id   = "none"
+  }
+
   efi_disk {
     datastore_id = "local"
     file_format  = "qcow2"
     type         = "4m"
   }
 
-  initialization {
-    datastore_id = "local"
-    ip_config {
-      ipv4 {
-        address = "dhcp"
-      }
-    }
 
-    dynamic "ip_config" {
-      for_each = var.subnet == "public" ? [1] : []
-      content {
+  # Legacy path only. With the bootstrap, a Proxmox cloud-init drive would be a second
+  # `cidata` volume next to the seed ISO, and cloud-init would read whichever it finds first.
+  dynamic "initialization" {
+    for_each = var.cloudinit_bootstrap ? [] : [1]
+    content {
+      datastore_id = "local"
+      ip_config {
         ipv4 {
           address = "dhcp"
         }
       }
+
+      dynamic "ip_config" {
+        for_each = var.subnet == "public" ? [1] : []
+        content {
+          ipv4 {
+            address = "dhcp"
+          }
+        }
+      }
+
+      user_data_file_id = proxmox_virtual_environment_file.node_cloud_init[each.key].id
     }
-
-    user_data_file_id = proxmox_virtual_environment_file.node_cloud_init[each.key].id
-
   }
 
   dynamic "network_device" {
@@ -152,7 +168,8 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
     timeout = "15m"
   }
 
-  started = true
+  # The bootstrap starts the VM itself, and only works on a VM that has never booted.
+  started = !var.cloudinit_bootstrap
 
   stop_on_destroy = true
 
@@ -160,7 +177,29 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
   tags = [var.cluster_name, var.role, var.name]
 
   lifecycle {
-    ignore_changes = [node_name, initialization, vm_id]
+    ignore_changes = [node_name, initialization, vm_id, started, cdrom]
+  }
+}
+
+resource "proxmox_cloudinit_bootstrap" "multi_nic" {
+  for_each     = var.cloudinit_bootstrap ? local.nodes : toset([])
+  vm_id        = proxmox_virtual_environment_vm.cluster_node[each.key].vm_id
+  datastore_id = "local"
+
+  user_data = module.cloud_init[each.key].user_data
+
+  network_config = yamlencode({
+    version = 1
+    config = [for i, nic in proxmox_virtual_environment_vm.cluster_node[each.key].network_device : {
+      type        = "physical"
+      name        = "eth${i}"
+      mac_address = lower(nic.mac_address)
+      subnets     = [{ type = "dhcp" }]
+    }]
+  })
+
+  lifecycle {
+    replace_triggered_by = [proxmox_virtual_environment_vm.cluster_node[each.key].id]
   }
 }
 
