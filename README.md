@@ -195,20 +195,16 @@ tofu apply -replace='module.<name>.proxmox_virtual_environment_vm.bastion[0]'   
 ```
 `tofu state list | grep cluster_node` shows the node addresses.
 
-## Upgrading from 0.4.x to 0.5.0
+## Upgrading from 0.5.x to 0.6.0
 
-0.5.0 moves from `bpg/proxmox` to `GlueOps/proxmox` 0.1.0 and adds `cloud_init = "iso"`. A later release removes the
-`"snippet"` mode and `private_key`, so finish all these steps on 0.5.0 before upgrading further.
+0.6.0 moves from `bpg/proxmox` 0.110.0 to 0.124.0, the first release with `proxmox_cloudinit_bootstrap`, and adds
+`cloud_init = "iso"`. A later release removes the `"snippet"` mode and `private_key`, so finish all these steps on
+0.6.0 before upgrading further.
 
 Run `tofu plan` after each step. Every step must end with a plan that shows no changes before you start the next.
 
-1. **Switch the provider.** Run:
-   ```sh
-   tofu state replace-provider registry.opentofu.org/bpg/proxmox registry.terraform.io/glueops/proxmox
-   ```
-   Point `source` at `v0.5.0` and run `tofu init -upgrade`. The plan should show no changes. If your root module
-   declares `bpg/proxmox` only for this module, remove it. Keep it if your root manages its own `proxmox_*`
-   resources.
+1. **Upgrade the provider.** Point `source` at `v0.6.0` and run `tofu init -upgrade`. The plan should show no
+   changes. If your root module also pins `bpg/proxmox`, set it to `0.124.0` too.
 2. **Rotate the worker pools.** For each worker pool, add a new pool with a new name and `cloud_init = "iso"`, and
    set `attached = false` on the old pool. Apply, then run AutoGlue's `sync` action, which joins the new nodes and
    drains the old ones. Once the new nodes are `Ready` and the old ones have left the cluster, delete the old pool
@@ -230,7 +226,7 @@ Run `tofu plan` after each step. Every step must end with a plan that shows no c
 | Name | Version |
 |------|---------|
 | <a name="requirement_autoglue"></a> [autoglue](#requirement\_autoglue) | 0.10.12 |
-| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.1.0 |
+| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.124.0 |
 | <a name="requirement_waggle"></a> [waggle](#requirement\_waggle) | 0.1.20 |
 
 ## Providers
@@ -238,7 +234,7 @@ Run `tofu plan` after each step. Every step must end with a plan that shows no c
 | Name | Version |
 |------|---------|
 | <a name="provider_autoglue"></a> [autoglue](#provider\_autoglue) | 0.10.12 |
-| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.1.0 |
+| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.124.0 |
 | <a name="provider_waggle"></a> [waggle](#provider\_waggle) | 0.1.20 |
 
 ## Modules
@@ -263,9 +259,9 @@ Run `tofu plan` after each step. Every step must end with a plan that shows no c
 | autoglue_record_set.cluster_record | resource |
 | autoglue_server.bastion | resource |
 | autoglue_ssh_key.bastion | resource |
-| proxmox_cloudinit_bootstrap.bastion | resource |
-| proxmox_virtual_environment_file.bastion_cloud_init | resource |
-| proxmox_virtual_environment_vm.bastion | resource |
+| [proxmox_cloudinit_bootstrap.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/cloudinit_bootstrap) | resource |
+| [proxmox_virtual_environment_file.bastion_cloud_init](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/virtual_environment_file) | resource |
+| [proxmox_virtual_environment_vm.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/virtual_environment_vm) | resource |
 | waggle_placements.bastion | resource |
 | waggle_slots.available_slots | data source |
 
