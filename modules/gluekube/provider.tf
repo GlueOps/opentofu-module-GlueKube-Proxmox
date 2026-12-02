@@ -1,8 +1,8 @@
 terraform {
   required_providers {
     proxmox = {
-      source  = "registry.terraform.io/GlueOps/proxmox"
-      version = "0.2.0"
+      source  = "bpg/proxmox"
+      version = "0.124.0"
     }
     autoglue = {
       source  = "registry.terraform.io/GlueOps/autoglue"

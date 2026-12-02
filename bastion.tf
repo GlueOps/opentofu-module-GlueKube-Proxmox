@@ -35,6 +35,20 @@ resource "autoglue_ssh_key" "bastion" {
   comment = "GlueKube bastion SSH Key"
 }
 
+module "bastion_cloud_init" {
+  source = "git::https://github.com/GlueOps/opentofu-module-GlueKube-cloudinit.git?ref=v0.2.0"
+  count  = local.bastion_count
+
+  hostname   = "bastion"
+  public_key = autoglue_ssh_key.bastion[0].public_key
+
+  extra_packages = ["qemu-guest-agent"]
+  extra_runcmd = [
+    "systemctl enable --now qemu-guest-agent",
+    "passwd -d root",
+  ]
+}
+
 resource "proxmox_virtual_environment_vm" "bastion" {
   count = local.bastion_count
 
@@ -111,10 +125,7 @@ resource "proxmox_cloudinit_bootstrap" "bastion" {
   datastore_id = "local"
   file_name    = "${var.autoglue.autoglue_cluster_name}-bastion-cloud-init.iso"
 
-  user_data = templatefile("${path.module}/cloudinit/cloud-init-bastion.yaml", {
-    public_key = autoglue_ssh_key.bastion[0].public_key
-    hostname   = "bastion"
-  })
+  user_data = module.bastion_cloud_init[0].user_data
 
   network_config = yamlencode({
     version = 1
@@ -129,7 +140,7 @@ resource "proxmox_cloudinit_bootstrap" "bastion" {
 
   lifecycle {
     replace_triggered_by = [proxmox_virtual_environment_vm.bastion[0].id]
-    # The seed only applies on first boot, and GlueOps/proxmox 0.2.0+ fails the apply when it changes; new VMs get the current one.
+    # The seed only applies on first boot, and bpg/proxmox fails the apply when it changes; new VMs get the current one.
     ignore_changes = [user_data, network_config]
   }
 }
@@ -162,7 +173,7 @@ resource "autoglue_server" "bastion" {
     precondition {
       # initialization is in ignore_changes, so this shows how the VM was created: a cloud-init drive means snippet mode.
       condition     = length(proxmox_virtual_environment_vm.bastion[0].initialization) == 0
-      error_message = "The bastion still uses a cloud-init snippet, which 0.6.0 removed. Go back to 0.5.x and move it to cloud_init = \"iso\" first (see its upgrade guide)."
+      error_message = "The bastion still uses a cloud-init snippet, which 0.7.0 removed. Go back to 0.6.x and move it to cloud_init = \"iso\" first (see its upgrade guide)."
     }
   }
 }

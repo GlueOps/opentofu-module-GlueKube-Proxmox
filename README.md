@@ -6,7 +6,7 @@ This opentofu module deploys a Kubernetes cluster on Proxmox VE using GlueKube.
 ```hcl
 
 module "captain" {
-  source                = "git::https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox?ref=v0.4.0" # x-release-please-version
+  source                = "git::https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox?ref=v0.5.0" # x-release-please-version
   gluekube_docker_image = "ghcr.io/glueops/gluekube"
   gluekube_docker_tag   = "v1.34.11-gluekube.9"
 
@@ -188,13 +188,13 @@ tofu apply -replace='module.<name>.module.node_pool["<pool>"].autoglue_ssh_key.s
 tofu apply -replace='module.<name>.autoglue_ssh_key.bastion[0]' -replace='module.<name>.proxmox_virtual_environment_vm.bastion[0]'
 ```
 
-## Upgrading from 0.5.x to 0.6.0
+## Upgrading from 0.6.x to 0.7.0
 
-0.6.0 removes the `"snippet"` mode, so first finish the
-[0.5.x upgrade guide](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/blob/v0.5.0/README.md#upgrading-from-04x-to-050):
-every pool and the bastion on `cloud_init = "iso"`, `private_key` removed. Coming from 0.4.x, go through 0.5.x.
+0.7.0 removes the `"snippet"` mode, so first finish the
+[0.6.x upgrade guide](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/blob/v0.6.0/README.md#upgrading-from-05x-to-060):
+every pool and the bastion on `cloud_init = "iso"`, `private_key` removed. Coming from 0.5.x, go through 0.6.x.
 
-Then point `source` at `v0.6.0`, delete every `cloud_init` line from `node_pools` and `bastion` and `private_key` from
+Then point `source` at `v0.7.0`, delete every `cloud_init` line from `node_pools` and `bastion` and `private_key` from
 `provider_credentials` (the plan names any that are left), and run `tofu init -upgrade`. The plan should show no
 changes.
 
@@ -203,7 +203,7 @@ changes.
 | Name | Version |
 |------|---------|
 | <a name="requirement_autoglue"></a> [autoglue](#requirement\_autoglue) | 0.10.12 |
-| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.2.0 |
+| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.124.0 |
 | <a name="requirement_waggle"></a> [waggle](#requirement\_waggle) | 0.1.20 |
 
 ## Providers
@@ -211,13 +211,14 @@ changes.
 | Name | Version |
 |------|---------|
 | <a name="provider_autoglue"></a> [autoglue](#provider\_autoglue) | 0.10.12 |
-| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.2.0 |
+| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.124.0 |
 | <a name="provider_waggle"></a> [waggle](#provider\_waggle) | 0.1.20 |
 
 ## Modules
 
 | Name | Source | Version |
 |------|--------|---------|
+| <a name="module_bastion_cloud_init"></a> [bastion\_cloud\_init](#module\_bastion\_cloud\_init) | git::https://github.com/GlueOps/opentofu-module-GlueKube-cloudinit.git | v0.2.0 |
 | <a name="module_cluster_metadata"></a> [cluster\_metadata](#module\_cluster\_metadata) | git::https://github.com/GlueOps/opentofu-module-autoglue-metadata.git | v0.0.2 |
 | <a name="module_node_pool"></a> [node\_pool](#module\_node\_pool) | ./modules/gluekube | n/a |
 | <a name="module_waggle"></a> [waggle](#module\_waggle) | ./modules/waggle | n/a |
@@ -235,8 +236,8 @@ changes.
 | autoglue_record_set.cluster_record | resource |
 | autoglue_server.bastion | resource |
 | autoglue_ssh_key.bastion | resource |
-| proxmox_cloudinit_bootstrap.bastion | resource |
-| proxmox_virtual_environment_vm.bastion | resource |
+| [proxmox_cloudinit_bootstrap.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/cloudinit_bootstrap) | resource |
+| [proxmox_virtual_environment_vm.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/virtual_environment_vm) | resource |
 | waggle_placements.bastion | resource |
 | waggle_slots.available_slots | data source |
 
@@ -245,12 +246,12 @@ changes.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_autoglue"></a> [autoglue](#input\_autoglue) | Configuration for the AutoGlue platform integration, including cluster naming, credentials, and Route53 DNS settings. | <pre>object({<br/>    autoglue_cluster_name = string<br/><br/>    credentials = object({<br/>      autoglue_key        = string<br/>      autoglue_org_secret = string<br/>      base_url            = string<br/>    })<br/><br/>    route_53_config = object({<br/>      aws_region    = string<br/>      domain_name   = string<br/>      zone_id       = string<br/>      credential_id = string<br/>    })<br/>  })</pre> | n/a | yes |
-| <a name="input_bastion"></a> [bastion](#input\_bastion) | Bastion configuration. | <pre>object({<br/>    create           = optional(bool, true)<br/>    waggle_slot_name = string<br/>    cloud_init       = optional(string) # removed in 0.6.0; kept only to reject it<br/>  })</pre> | n/a | yes |
+| <a name="input_bastion"></a> [bastion](#input\_bastion) | Bastion configuration. | <pre>object({<br/>    create           = optional(bool, true)<br/>    waggle_slot_name = string<br/>    cloud_init       = optional(string) # removed in 0.7.0; kept only to reject it<br/>  })</pre> | n/a | yes |
 | <a name="input_cluster_metadata"></a> [cluster\_metadata](#input\_cluster\_metadata) | Structured cluster metadata passed through to the autoglue-metadata module. All fields are required unless noted:<br/>  - calico\_network\_calico\_cidr: CIDR block for the Calico pod network (e.g. "10.244.0.0/16").<br/>  - network\_service\_cidr:       CIDR block for Kubernetes services (e.g. "10.96.0.0/12").<br/>  - cloud:                      Target cloud provider. One of: "aws", "proxmox", "hetzner".<br/>  - cloud\_vars:                 Optional map of cloud-specific overrides. When cloud is "proxmox",<br/>                                "calico\_node\_address\_autodetection\_v4" is required. | <pre>object({<br/>    calico_network_calico_cidr = string<br/>    network_service_cidr       = string<br/>    cloud                      = string<br/>    cloud_vars                 = optional(map(string), {}) # Holds the cloud-specific overrides<br/>  })</pre> | n/a | yes |
 | <a name="input_gluekube_docker_image"></a> [gluekube\_docker\_image](#input\_gluekube\_docker\_image) | n/a | `string` | `"ghcr.io/glueops/gluekube"` | no |
 | <a name="input_gluekube_docker_tag"></a> [gluekube\_docker\_tag](#input\_gluekube\_docker\_tag) | n/a | `string` | `"v1.34.11-gluekube.9"` | no |
-| <a name="input_node_pools"></a> [node\_pools](#input\_node\_pools) | n/a | <pre>list(object({<br/>    name                   = string<br/>    node_count             = number<br/>    role                   = string<br/>    subnet                 = optional(string, "public")<br/>    kubernetes_labels      = optional(map(string), {})<br/>    kubernetes_annotations = optional(map(string), {})<br/>    kubernetes_taints = list(object({<br/>      key    = string<br/>      value  = string<br/>      effect = string<br/>    }))<br/>    attached         = optional(bool, true)<br/>    waggle_slot_name = string<br/>    cloud_init       = optional(string) # removed in 0.6.0; kept only to reject it<br/>  }))</pre> | n/a | yes |
-| <a name="input_provider_credentials"></a> [provider\_credentials](#input\_provider\_credentials) | n/a | <pre>object({<br/>    name        = string<br/>    endpoint    = string<br/>    api_token   = optional(string)<br/>    insecure    = optional(bool, false)<br/>    private_key = optional(string) # removed in 0.6.0; kept only to reject it<br/>  })</pre> | n/a | yes |
+| <a name="input_node_pools"></a> [node\_pools](#input\_node\_pools) | n/a | <pre>list(object({<br/>    name                   = string<br/>    node_count             = number<br/>    role                   = string<br/>    subnet                 = optional(string, "public")<br/>    kubernetes_labels      = optional(map(string), {})<br/>    kubernetes_annotations = optional(map(string), {})<br/>    kubernetes_taints = list(object({<br/>      key    = string<br/>      value  = string<br/>      effect = string<br/>    }))<br/>    attached         = optional(bool, true)<br/>    waggle_slot_name = string<br/>    cloud_init       = optional(string) # removed in 0.7.0; kept only to reject it<br/>  }))</pre> | n/a | yes |
+| <a name="input_provider_credentials"></a> [provider\_credentials](#input\_provider\_credentials) | n/a | <pre>object({<br/>    name        = string<br/>    endpoint    = string<br/>    api_token   = optional(string)<br/>    insecure    = optional(bool, false)<br/>    private_key = optional(string) # removed in 0.7.0; kept only to reject it<br/>  })</pre> | n/a | yes |
 | <a name="input_proxmox_config"></a> [proxmox\_config](#input\_proxmox\_config) | Proxmox infrastructure configuration including network bridges. | <pre>object({<br/>    networks = object({<br/>      public = object({<br/>        name = string<br/>      })<br/>      private = object({<br/>        name    = string<br/>        vlan_id = optional(number)<br/>      })<br/>      nat = object({<br/>        name    = string<br/>        vlan_id = optional(number)<br/>      })<br/>    })<br/>  })</pre> | n/a | yes |
 | <a name="input_waggle_api_key"></a> [waggle\_api\_key](#input\_waggle\_api\_key) | n/a | `string` | `null` | no |
 | <a name="input_waggle_datacenter_id"></a> [waggle\_datacenter\_id](#input\_waggle\_datacenter\_id) | n/a | `string` | `null` | no |

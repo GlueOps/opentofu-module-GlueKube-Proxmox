@@ -11,7 +11,7 @@ resource "autoglue_server" "node" {
     precondition {
       # initialization is in ignore_changes, so this shows how the VM was created: a cloud-init drive means snippet mode.
       condition     = length(proxmox_virtual_environment_vm.cluster_node[each.key].initialization) == 0
-      error_message = "Node pool ${var.name} still uses cloud-init snippets, which 0.6.0 removed. Go back to 0.5.x and rotate it onto cloud_init = \"iso\" first (see its upgrade guide)."
+      error_message = "Node pool ${var.name} still uses cloud-init snippets, which 0.7.0 removed. Go back to 0.6.x and rotate it onto cloud_init = \"iso\" first (see its upgrade guide)."
     }
   }
 }

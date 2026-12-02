@@ -6,12 +6,12 @@ variable "provider_credentials" {
     endpoint    = string
     api_token   = optional(string)
     insecure    = optional(bool, false)
-    private_key = optional(string) # removed in 0.6.0; kept only to reject it
+    private_key = optional(string) # removed in 0.7.0; kept only to reject it
   })
 
   validation {
     condition     = var.provider_credentials.private_key == null
-    error_message = "provider_credentials.private_key was removed in 0.6.0: the module no longer uses SSH. Delete it. If a pool or the bastion still uses cloud-init snippets, go back to 0.5.x and move them to cloud_init = \"iso\" first."
+    error_message = "provider_credentials.private_key was removed in 0.7.0: the module no longer uses SSH. Delete it. If a pool or the bastion still uses cloud-init snippets, go back to 0.6.x and move them to cloud_init = \"iso\" first."
   }
 }
 
@@ -31,12 +31,12 @@ variable "bastion" {
   type = object({
     create           = optional(bool, true)
     waggle_slot_name = string
-    cloud_init       = optional(string) # removed in 0.6.0; kept only to reject it
+    cloud_init       = optional(string) # removed in 0.7.0; kept only to reject it
   })
 
   validation {
     condition     = var.bastion.cloud_init == null
-    error_message = "bastion.cloud_init was removed in 0.6.0: the bastion always boots from a seed ISO. Delete it."
+    error_message = "bastion.cloud_init was removed in 0.7.0: the bastion always boots from a seed ISO. Delete it."
   }
 }
 
@@ -94,7 +94,7 @@ variable "node_pools" {
     }))
     attached         = optional(bool, true)
     waggle_slot_name = string
-    cloud_init       = optional(string) # removed in 0.6.0; kept only to reject it
+    cloud_init       = optional(string) # removed in 0.7.0; kept only to reject it
   }))
 
   validation {
@@ -114,7 +114,7 @@ variable "node_pools" {
 
   validation {
     condition     = alltrue([for np in var.node_pools : np.cloud_init == null])
-    error_message = "node_pools[*].cloud_init was removed in 0.6.0: every pool boots from a seed ISO. Delete it."
+    error_message = "node_pools[*].cloud_init was removed in 0.7.0: every pool boots from a seed ISO. Delete it."
   }
 
   validation {
