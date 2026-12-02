@@ -164,10 +164,7 @@ resource "proxmox_cloudinit_bootstrap" "bastion" {
   datastore_id = "local"
   file_name    = "${var.autoglue.autoglue_cluster_name}-bastion-cloud-init.iso"
 
-  user_data = templatefile("${path.module}/cloudinit/cloud-init-bastion.yaml", {
-    public_key = autoglue_ssh_key.bastion[0].public_key
-    hostname   = "bastion"
-  })
+  user_data = module.bastion_cloud_init[0].user_data
 
   network_config = yamlencode({
     version = 1

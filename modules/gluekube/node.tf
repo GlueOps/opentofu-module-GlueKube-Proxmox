@@ -186,10 +186,7 @@ resource "proxmox_cloudinit_bootstrap" "node" {
   # Named like the snippets, so the e2e nuke matches leftovers by cluster.
   file_name = "${var.cluster_name}-${var.role}-${var.name}-${each.key}-cloud-init.iso"
 
-  user_data = templatefile("${path.module}/cloudinit/cloud-init.yaml", {
-    public_key = autoglue_ssh_key.ssh_key.public_key
-    hostname   = "${var.role}-${var.name}-${each.key}"
-  })
+  user_data = module.cloud_init[each.key].user_data
 
   network_config = yamlencode({
     version = 1
