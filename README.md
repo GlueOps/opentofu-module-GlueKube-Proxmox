@@ -170,9 +170,12 @@ pool names may only use letters, digits, `.`, `_` and `-`.
 
 Administrator and PVEAdmin roles already include them.
 
-**If a bootstrap fails.** The apply fails when cloud-init reports an error or doesn't finish within 30 minutes, for
-example because a package mirror is down. The ISO stays attached for debugging, and the VM keeps running.
-cloud-init only runs on a VM's first boot, so applying again doesn't retry it. Replace the VM instead:
+**If a bootstrap fails.** Every VM reboots once cloud-init finishes its first boot, and the bootstrap only sees the
+result of the last boot, so most first-boot errors (a failed package upgrade or `runcmd`) don't fail the apply. They
+show up in AutoGlue's cloud-init wait (GlueKube `v1.35.9-gluekube.4` and later), which stops the action before it
+touches the node. The apply itself fails when the guest agent never comes up within 30 minutes, for example because a
+package mirror is down; the ISO then stays attached for debugging. cloud-init only runs on a VM's first boot, so
+applying again doesn't retry it. Either way, replace the VM:
 ```sh
 tofu apply -replace='module.<name>.module.node_pool["<pool>"].proxmox_virtual_environment_vm.cluster_node["<n>"]'
 tofu apply -replace='module.<name>.proxmox_virtual_environment_vm.bastion[0]'   # the bastion
@@ -197,6 +200,9 @@ every pool and the bastion on `cloud_init = "iso"`, `private_key` removed. Comin
 Then point `source` at `v0.7.0`, delete every `cloud_init` line from `node_pools` and `bastion` and `private_key` from
 `provider_credentials` (the plan names any that are left), and run `tofu init -upgrade`. The plan should show no
 changes.
+
+To go back to 0.6.x, point `source` back and add `cloud_init = "iso"` to every pool and the bastion again: 0.6.x
+defaults to `"snippet"`, and its plan fails on pools built from an ISO.
 
 ## Requirements
 
