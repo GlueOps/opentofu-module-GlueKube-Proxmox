@@ -25,7 +25,7 @@ variable "bastion" {
     create           = optional(bool, true)
     waggle_slot_name = string
     # "snippet" (cicustom snippet, needs provider_credentials.private_key) or "iso" (proxmox_cloudinit_bootstrap).
-    # To change it, also replace the bastion (-replace on its proxmox_virtual_environment_vm).
+    # To change it, set create = false and apply, then create = true with the new value and apply.
     cloud_init = optional(string, "snippet")
   })
 
