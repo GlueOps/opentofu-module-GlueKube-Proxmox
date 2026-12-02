@@ -186,9 +186,12 @@ onto a new one. To move the bastion, disable it and enable it again with the new
 
 Administrator and PVEAdmin roles already include them.
 
-**If a bootstrap fails.** The apply fails when cloud-init reports an error or doesn't finish within 30 minutes, for
-example because a package mirror is down. The ISO stays attached for debugging, and the VM keeps running.
-cloud-init only runs on a VM's first boot, so applying again doesn't retry it. Replace the VM instead:
+**If a bootstrap fails.** Every VM reboots once cloud-init finishes its first boot, and the bootstrap only sees the
+result of the last boot, so most first-boot errors (a failed package upgrade or `runcmd`) don't fail the apply. They
+show up in AutoGlue's cloud-init wait (GlueKube `v1.35.9-gluekube.4` and later), which stops the action before it
+touches the node. The apply itself fails when the guest agent never comes up within 30 minutes, for example because a
+package mirror is down; the ISO then stays attached for debugging. cloud-init only runs on a VM's first boot, so
+applying again doesn't retry it. Either way, replace the VM:
 ```sh
 tofu apply -replace='module.<name>.module.node_pool["<pool>"].proxmox_virtual_environment_vm.cluster_node["<n>"]'
 tofu apply -replace='module.<name>.proxmox_virtual_environment_vm.bastion[0]'   # the bastion
@@ -211,6 +214,10 @@ tofu apply -replace='module.<name>.autoglue_ssh_key.bastion[0]' -replace='module
 0.6.0 before upgrading further.
 
 Run `tofu plan` after each step. Every step must end with a plan that shows no changes before you start the next.
+
+Up to and including step 1 you can go back to 0.5.x by pointing `source` back. From the first apply of step 2 on, the
+state holds `proxmox_cloudinit_bootstrap` resources that 0.5.x's provider can't read, so the only way is forward. Try
+the steps on a non-production cluster first.
 
 1. **Upgrade the provider.** Point `source` at `v0.6.0` and run `tofu init -upgrade`. The plan should show no
    changes. If your root module also pins `bpg/proxmox`, set it to `0.124.0` too.
@@ -279,7 +286,7 @@ Run `tofu plan` after each step. Every step must end with a plan that shows no c
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_autoglue"></a> [autoglue](#input\_autoglue) | Configuration for the AutoGlue platform integration, including cluster naming, credentials, and Route53 DNS settings. | <pre>object({<br/>    autoglue_cluster_name = string<br/><br/>    credentials = object({<br/>      autoglue_key        = string<br/>      autoglue_org_secret = string<br/>      base_url            = string<br/>    })<br/><br/>    route_53_config = object({<br/>      aws_region    = string<br/>      domain_name   = string<br/>      zone_id       = string<br/>      credential_id = string<br/>    })<br/>  })</pre> | n/a | yes |
-| <a name="input_bastion"></a> [bastion](#input\_bastion) | Bastion configuration. | <pre>object({<br/>    create           = optional(bool, true)<br/>    waggle_slot_name = string<br/>    # "snippet" (cicustom snippet, needs provider_credentials.private_key) or "iso" (proxmox_cloudinit_bootstrap).<br/>    # To change it, also replace the bastion (-replace on its proxmox_virtual_environment_vm).<br/>    cloud_init = optional(string, "snippet")<br/>  })</pre> | n/a | yes |
+| <a name="input_bastion"></a> [bastion](#input\_bastion) | Bastion configuration. | <pre>object({<br/>    create           = optional(bool, true)<br/>    waggle_slot_name = string<br/>    # "snippet" (cicustom snippet, needs provider_credentials.private_key) or "iso" (proxmox_cloudinit_bootstrap).<br/>    # To change it, set create = false and apply, then create = true with the new value and apply.<br/>    cloud_init = optional(string, "snippet")<br/>  })</pre> | n/a | yes |
 | <a name="input_cluster_metadata"></a> [cluster\_metadata](#input\_cluster\_metadata) | Structured cluster metadata passed through to the autoglue-metadata module. All fields are required unless noted:<br/>  - calico\_network\_calico\_cidr: CIDR block for the Calico pod network (e.g. "10.244.0.0/16").<br/>  - network\_service\_cidr:       CIDR block for Kubernetes services (e.g. "10.96.0.0/12").<br/>  - cloud:                      Target cloud provider. One of: "aws", "proxmox", "hetzner".<br/>  - cloud\_vars:                 Optional map of cloud-specific overrides. When cloud is "proxmox",<br/>                                "calico\_node\_address\_autodetection\_v4" is required. | <pre>object({<br/>    calico_network_calico_cidr = string<br/>    network_service_cidr       = string<br/>    cloud                      = string<br/>    cloud_vars                 = optional(map(string), {}) # Holds the cloud-specific overrides<br/>  })</pre> | n/a | yes |
 | <a name="input_gluekube_docker_image"></a> [gluekube\_docker\_image](#input\_gluekube\_docker\_image) | n/a | `string` | `"ghcr.io/glueops/gluekube"` | no |
 | <a name="input_gluekube_docker_tag"></a> [gluekube\_docker\_tag](#input\_gluekube\_docker\_tag) | n/a | `string` | `"v1.34.11-gluekube.9"` | no |
