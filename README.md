@@ -6,7 +6,7 @@ This opentofu module deploys a Kubernetes cluster on Proxmox VE using GlueKube.
 ```hcl
 
 module "captain" {
-  source                = "git::https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox?ref=v0.4.0" # x-release-please-version
+  source                = "git::https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox?ref=v0.5.0" # x-release-please-version
   gluekube_docker_image = "ghcr.io/glueops/gluekube"
   gluekube_docker_tag   = "v1.34.11-gluekube.9"
 
@@ -245,6 +245,7 @@ Run `tofu plan` after each step. Every step must end with a plan that shows no c
 
 | Name | Source | Version |
 |------|--------|---------|
+| <a name="module_bastion_cloud_init"></a> [bastion\_cloud\_init](#module\_bastion\_cloud\_init) | git::https://github.com/GlueOps/opentofu-module-GlueKube-cloudinit.git | v0.2.0 |
 | <a name="module_cluster_metadata"></a> [cluster\_metadata](#module\_cluster\_metadata) | git::https://github.com/GlueOps/opentofu-module-autoglue-metadata.git | v0.0.2 |
 | <a name="module_node_pool"></a> [node\_pool](#module\_node\_pool) | ./modules/gluekube | n/a |
 | <a name="module_waggle"></a> [waggle](#module\_waggle) | ./modules/waggle | n/a |
