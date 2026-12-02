@@ -28,7 +28,7 @@ resource "autoglue_ssh_key" "ssh_key" {
 # in; the update policy, the post-upgrade reboot and the `cluster` user live there.
 module "cloud_init" {
   source   = "git::https://github.com/GlueOps/opentofu-module-GlueKube-cloudinit.git?ref=v0.2.0"
-  for_each = toset([for i in range(0, var.node_count) : tostring(i)])
+  for_each = local.nodes
 
   hostname   = "${var.role}-${var.name}-${each.key}"
   public_key = autoglue_ssh_key.ssh_key.public_key
