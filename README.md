@@ -209,8 +209,8 @@ tofu apply -replace='module.<name>.autoglue_ssh_key.bastion[0]' -replace='module
 
 ## Upgrading from 0.5.x to 0.6.0
 
-0.6.0 adds `cloud_init = "iso"`, built on `proxmox_cloudinit_bootstrap` from `bpg/proxmox` (0.6.0 pins 0.125.0). A later release removes the `"snippet"` mode and `private_key`, so finish all these steps on
-0.6.0 before upgrading further.
+0.6.0 adds `cloud_init = "iso"`, built on `bpg/proxmox`'s `proxmox_cloudinit_bootstrap`. A later release removes the
+`"snippet"` mode and `private_key`, so finish all these steps on 0.6.0 before upgrading further.
 
 Run `tofu plan` after each step. Every step must end with a plan that shows no changes before you start the next.
 
@@ -218,7 +218,7 @@ Up to and including step 1 you can go back to 0.5.x by pointing `source` back. F
 state holds `proxmox_cloudinit_bootstrap` resources that 0.5.x can't manage, so the only way is forward. Try
 the steps on a non-production cluster first.
 
-1. **Upgrade the provider.** Point `source` at `v0.6.0` and run `tofu init -upgrade`. The plan should show no
+1. **Upgrade the module.** Point `source` at `v0.6.0` and run `tofu init -upgrade`. The plan should show no
    changes. If your root module also pins `bpg/proxmox`, set it to `0.125.0` too.
 2. **Rotate the worker pools.** For each worker pool, add a new pool with a new name and `cloud_init = "iso"`, and
    set `attached = false` on the old pool. Apply, then run AutoGlue's `sync` action, which joins the new nodes and
