@@ -209,7 +209,7 @@ defaults to `"snippet"`, and its plan fails on pools built from an ISO.
 | Name | Version |
 |------|---------|
 | <a name="requirement_autoglue"></a> [autoglue](#requirement\_autoglue) | 0.10.12 |
-| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.124.0 |
+| <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | 0.125.0 |
 | <a name="requirement_waggle"></a> [waggle](#requirement\_waggle) | 0.1.20 |
 
 ## Providers
@@ -217,7 +217,7 @@ defaults to `"snippet"`, and its plan fails on pools built from an ISO.
 | Name | Version |
 |------|---------|
 | <a name="provider_autoglue"></a> [autoglue](#provider\_autoglue) | 0.10.12 |
-| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.124.0 |
+| <a name="provider_proxmox"></a> [proxmox](#provider\_proxmox) | 0.125.0 |
 | <a name="provider_waggle"></a> [waggle](#provider\_waggle) | 0.1.20 |
 
 ## Modules
@@ -242,8 +242,8 @@ defaults to `"snippet"`, and its plan fails on pools built from an ISO.
 | autoglue_record_set.cluster_record | resource |
 | autoglue_server.bastion | resource |
 | autoglue_ssh_key.bastion | resource |
-| [proxmox_cloudinit_bootstrap.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/cloudinit_bootstrap) | resource |
-| [proxmox_virtual_environment_vm.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.124.0/docs/resources/virtual_environment_vm) | resource |
+| [proxmox_cloudinit_bootstrap.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.125.0/docs/resources/cloudinit_bootstrap) | resource |
+| [proxmox_virtual_environment_vm.bastion](https://registry.terraform.io/providers/bpg/proxmox/0.125.0/docs/resources/virtual_environment_vm) | resource |
 | waggle_placements.bastion | resource |
 | waggle_slots.available_slots | data source |
 
