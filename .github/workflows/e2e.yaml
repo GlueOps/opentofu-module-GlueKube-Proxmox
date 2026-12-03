@@ -146,7 +146,7 @@ jobs:
           org-secret: ${{ secrets.AUTOGLUE_ORG_SECRET }}
 
       - name: Pre-Nuke Proxmox resources
-        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@69a517035bee8ddb426d68d12291c09f66c453cd # TODO: re-pin to the release with GlueOps/github-actions-gluekube-e2e#18
+        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@79790ab8c68b9f19178c73d7ab4b79a08f54d8ed # TODO: re-pin to the release with GlueOps/github-actions-gluekube-e2e#18
         with:
           provider-credentials: ${{ secrets.PROVIDER_CREDENTIALS }}
           cluster-name: ${{ secrets.AUTOGLUE_CLUSTER_NAME }}
@@ -792,7 +792,7 @@ jobs:
       - name: Nuke Proxmox resources
         id: nuke_proxmox
         if: ${{ always() }}
-        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@69a517035bee8ddb426d68d12291c09f66c453cd # TODO: re-pin to the release with GlueOps/github-actions-gluekube-e2e#18
+        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@79790ab8c68b9f19178c73d7ab4b79a08f54d8ed # TODO: re-pin to the release with GlueOps/github-actions-gluekube-e2e#18
         with:
           provider-credentials: ${{ secrets.PROVIDER_CREDENTIALS }}
           cluster-name: ${{ secrets.AUTOGLUE_CLUSTER_NAME }}
