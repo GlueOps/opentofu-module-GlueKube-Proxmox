@@ -119,6 +119,21 @@ jobs:
           tags: tag:github-actions
       
 
+      # The cluster's Proxmox VM ID block, computed the same way as vm_id_prefix in
+      # bastion.tf and modules/gluekube/node.tf. Keep the three in sync. The Proxmox
+      # nukes use it to find VMs stuck in "lock: create": a create whose worker never
+      # started (PVE "got no worker upid") leaves an untagged config that the tag
+      # filter can't see and the API token can't remove.
+      - name: Compute Proxmox VM ID range
+        id: vmid_range
+        env:
+          DOMAIN_NAME: ${{ secrets.DOMAIN_NAME }}
+        run: |
+          set -euo pipefail
+          hash=$(printf '%s' "$DOMAIN_NAME" | sha256sum | cut -c1-8)
+          prefix=$(( 100 + 16#$hash % 900 ))
+          echo "range=$(( prefix * 500000 ))-$(( prefix * 500000 + 499999 ))" >> "$GITHUB_OUTPUT"
+
       # Pre-flight clean slate. Not continue-on-error and not always(): if we cannot
       # prove the org and the Proxmox cluster are empty before applying, the health
       # check downstream can pass against leftovers from a previous run instead of
@@ -131,10 +146,11 @@ jobs:
           org-secret: ${{ secrets.AUTOGLUE_ORG_SECRET }}
 
       - name: Pre-Nuke Proxmox resources
-        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@ebde8675184930d004a759a5d84c42ec49f8c5a5 # v1.2.0
+        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@69a517035bee8ddb426d68d12291c09f66c453cd # TODO: re-pin to the release with GlueOps/github-actions-gluekube-e2e#18
         with:
           provider-credentials: ${{ secrets.PROVIDER_CREDENTIALS }}
           cluster-name: ${{ secrets.AUTOGLUE_CLUSTER_NAME }}
+          vmid-range: ${{ steps.vmid_range.outputs.range }}
 
       # Waggle holds the node pools and placements that decide which Proxmox host each
       # VM lands on. A leftover pool from a previous run keeps its slot reserved, so
@@ -768,16 +784,19 @@ jobs:
 
       # Backstop cleanup: force-delete any Proxmox VMs tagged with the cluster name and
       # any leftover cloud-init snippets and seed ISOs. Same always() rationale as the AutoGlue nuke.
+      # It also fails on VMs stuck in "lock: create" in the cluster's VM ID block, which
+      # only root on the node can remove; the annotation names the `qm` commands.
       # The whole provider_credentials object (JSON or HCL) is passed through; the script
       # extracts endpoint/api_token/insecure itself. Reaches Proxmox over the Tailscale
       # exit node set up above.
       - name: Nuke Proxmox resources
         id: nuke_proxmox
         if: ${{ always() }}
-        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@ebde8675184930d004a759a5d84c42ec49f8c5a5 # v1.2.0
+        uses: GlueOps/github-actions-gluekube-e2e/nuke-proxmox@69a517035bee8ddb426d68d12291c09f66c453cd # TODO: re-pin to the release with GlueOps/github-actions-gluekube-e2e#18
         with:
           provider-credentials: ${{ secrets.PROVIDER_CREDENTIALS }}
           cluster-name: ${{ secrets.AUTOGLUE_CLUSTER_NAME }}
+          vmid-range: ${{ steps.vmid_range.outputs.range }}
 
       # Backstop cleanup: delete the Waggle node pools this run created. Same always()
       # and no-continue-on-error rationale as the two nukes above — a pool left behind
