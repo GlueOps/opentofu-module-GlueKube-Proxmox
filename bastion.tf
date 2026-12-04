@@ -132,7 +132,8 @@ resource "proxmox_virtual_environment_vm" "bastion" {
     timeout = "15m"
   }
 
-  started = true
+  started         = true
+  stop_on_destroy = true
 
   tags = [var.autoglue.autoglue_cluster_name, "bastion"]
 
