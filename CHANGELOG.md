@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.1](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.5.0...v0.5.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* bump bpg/proxmox to 0.125.0 and catch VMs stuck in "lock: create" ([#84](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/84)) ([dd35210](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/dd35210792ec4c2b1b2213a4b23edec81a134705))
+* force-stop bastion VM on destroy ([#88](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/88)) ([252fb48](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/252fb48119c1bf560fe7214f981a19920ca00315))
+
+
+### Miscellaneous Chores
+
+* bump e2e version ([#86](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/86)) ([1a4f977](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/1a4f97756bcddff4da05b5cde529df1f16002ac3))
+
 ## [0.5.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.4.0...v0.5.0) (2026-11-23)
 
 
