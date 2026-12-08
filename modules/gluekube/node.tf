@@ -28,7 +28,7 @@ resource "autoglue_ssh_key" "ssh_key" {
 # in; the update policy, the post-upgrade reboot and the `cluster` user live there.
 module "cloud_init" {
   source   = "git::https://github.com/GlueOps/opentofu-module-GlueKube-cloudinit.git?ref=v0.2.0"
-  for_each = toset([for i in range(0, var.node_count) : tostring(i)])
+  for_each = local.nodes
 
   hostname   = "${var.role}-${var.name}-${each.key}"
   public_key = autoglue_ssh_key.ssh_key.public_key
@@ -53,8 +53,13 @@ module "cloud_init" {
   ]
 }
 
+locals {
+  nodes = toset([for i in range(0, var.node_count) : tostring(i)])
+  iso   = var.cloud_init == "iso"
+}
+
 resource "proxmox_virtual_environment_file" "node_cloud_init" {
-  for_each     = toset([for i in range(0, var.node_count) : tostring(i)])
+  for_each     = local.iso ? toset([]) : local.nodes
   content_type = "snippets"
   datastore_id = "local"
   node_name    = module.waggle.nodes_placement_targets[each.key].node
@@ -69,10 +74,8 @@ resource "proxmox_virtual_environment_file" "node_cloud_init" {
   }
 }
 
-
-
 resource "proxmox_virtual_environment_vm" "cluster_node" {
-  for_each  = toset([for i in range(0, var.node_count) : tostring(i)])
+  for_each  = local.nodes
   name      = "${var.role}-${var.name}-${each.key}"
   node_name = module.waggle.nodes_placement_targets[each.key].node
 
@@ -109,25 +112,36 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
     type         = "4m"
   }
 
-  initialization {
-    datastore_id = "local"
-    ip_config {
-      ipv4 {
-        address = "dhcp"
-      }
-    }
-
-    dynamic "ip_config" {
-      for_each = var.subnet == "public" ? [1] : []
-      content {
+  dynamic "initialization" {
+    for_each = local.iso ? [] : [1]
+    content {
+      datastore_id = "local"
+      ip_config {
         ipv4 {
           address = "dhcp"
         }
       }
+
+      dynamic "ip_config" {
+        for_each = var.subnet == "public" ? [1] : []
+        content {
+          ipv4 {
+            address = "dhcp"
+          }
+        }
+      }
+
+      user_data_file_id = proxmox_virtual_environment_file.node_cloud_init[each.key].id
     }
+  }
 
-    user_data_file_id = proxmox_virtual_environment_file.node_cloud_init[each.key].id
-
+  # Empty drive for proxmox_cloudinit_bootstrap to attach the seed ISO to (ide0 is its default interface).
+  dynamic "cdrom" {
+    for_each = local.iso ? [1] : []
+    content {
+      interface = "ide0"
+      file_id   = "none"
+    }
   }
 
   dynamic "network_device" {
@@ -152,7 +166,8 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
     timeout = "15m"
   }
 
-  started = true
+  # With "iso", proxmox_cloudinit_bootstrap starts the VM once the seed ISO is attached.
+  started = !local.iso
 
   stop_on_destroy = true
 
@@ -160,7 +175,34 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
   tags = [var.cluster_name, var.role, var.name]
 
   lifecycle {
-    ignore_changes = [node_name, initialization, vm_id]
+    ignore_changes = [node_name, initialization, vm_id, started]
+  }
+}
+
+resource "proxmox_cloudinit_bootstrap" "node" {
+  for_each     = local.iso ? local.nodes : toset([])
+  vm_id        = proxmox_virtual_environment_vm.cluster_node[each.key].vm_id
+  datastore_id = "local"
+  # Named like the snippets, so the e2e nuke matches leftovers by cluster.
+  file_name = "${var.cluster_name}-${var.role}-${var.name}-${each.key}-cloud-init.iso"
+
+  user_data = module.cloud_init[each.key].user_data
+
+  network_config = yamlencode({
+    version = 1
+    # Names the NICs eth0/eth1 (the IP lookups rely on it) and runs DHCP on each; without `initialization`, Proxmox generates no network config.
+    config = [for n, nic in proxmox_virtual_environment_vm.cluster_node[each.key].network_device : {
+      type        = "physical"
+      name        = "eth${n}"
+      mac_address = lower(nic.mac_address)
+      subnets     = [{ type = "dhcp" }]
+    }]
+  })
+
+  lifecycle {
+    replace_triggered_by = [proxmox_virtual_environment_vm.cluster_node[each.key].id]
+    # The seed only applies on first boot, and bpg/proxmox fails the apply when it changes; new VMs get the current one.
+    ignore_changes = [user_data, network_config]
   }
 }
 
@@ -168,7 +210,7 @@ resource "waggle_placements" "workers" {
   depends_on = [
     proxmox_virtual_environment_vm.cluster_node,
   ]
-  for_each     = toset([for i in range(0, var.node_count) : tostring(i)])
+  for_each     = local.nodes
   placement_id = module.waggle.nodes_placement_targets[each.key].placement
   vmid         = proxmox_virtual_environment_vm.cluster_node[each.key].vm_id
 
