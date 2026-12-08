@@ -109,7 +109,8 @@ resource "proxmox_virtual_environment_vm" "bastion" {
   }
 
   # proxmox_cloudinit_bootstrap starts the VM once the seed ISO is attached.
-  started = false
+  started         = false
+  stop_on_destroy = true
 
   tags = [var.autoglue.autoglue_cluster_name, "bastion"]
 
