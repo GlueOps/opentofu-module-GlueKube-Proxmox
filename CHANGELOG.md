@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.6.0...v0.7.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* cloud_init and provider_credentials.private_key are removed. Finish the 0.6.x upgrade guide first (every pool and the bastion on "iso", no private_key), then follow "Upgrading from 0.6.x to 0.7.0" in the README.
+
+### Features
+
+* remove snippet cloud-init mode ([#74](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/74)) ([fa6068a](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/fa6068ac6b36e4f4d07d431b436ebdbb2ff56418))
+
 ## [0.6.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.5.0...v0.6.0) (2026-12-08)
 
 
