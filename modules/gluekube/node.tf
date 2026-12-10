@@ -111,12 +111,11 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
   }
 
   network_device {
-    bridge  = var.subnet == "public" ? var.proxmox_config.networks.public.name : var.proxmox_config.networks.nat.name
-    model   = "virtio"
-    vlan_id = var.subnet == "public" ? null : var.proxmox_config.networks.nat.vlan_id
+    bridge      = var.subnet == "public" ? var.proxmox_config.networks.public.name : var.proxmox_config.networks.nat.name
+    model       = "virtio"
+    vlan_id     = var.subnet == "public" ? null : var.proxmox_config.networks.nat.vlan_id
+    mac_address = var.subnet == "public" ? try(var.public_mac_addresses[tonumber(each.key)], null) : null
   }
-
-
 
   agent {
     enabled = true
