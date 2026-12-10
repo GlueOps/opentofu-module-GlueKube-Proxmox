@@ -204,6 +204,10 @@ changes.
 To go back to 0.6.x, point `source` back and add `cloud_init = "iso"` to every pool and the bastion again: 0.6.x
 defaults to `"snippet"`, and its plan fails on pools built from an ISO.
 
+## Provider lock file
+
+Provider versions are pinned exactly in `required_providers`, and `examples/test` (the e2e root module) commits a `.terraform.lock.hcl`. On every PR push, `provider-lock.yml` runs `scripts/lock.sh` and pushes an updated lock file back to the PR when a pin changed. Renovate commits carry `[skip ci]`, so on Renovate PRs it runs once a maintainer pushes a commit to start CI. To regenerate locally: `scripts/lock.sh`.
+
 ## Requirements
 
 | Name | Version |
