@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.7.0...v0.8.0) (2026-12-10)
+
+
+### Features
+
+* **deps:** update glueops/github-actions-gluekube-e2e action to v1.3.0 ([#87](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/87)) ([c0b96f0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/c0b96f06596bc16f3ed6e5995d327b5c9bfba070))
+* optional fixed MAC for the public NIC of the bastion and public pools ([#90](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/90)) ([eaa6b22](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/eaa6b223d91d32b0a5605562d812ead1cecb467c))
+
+
+### Continuous Integration
+
+* commit the e2e provider lock file and regenerate it on pull requests ([#91](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/91)) ([2c7b2fe](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/2c7b2fe4dd0ac1cf96c5d8339f74de493d018629))
+
 ## [0.7.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.6.0...v0.7.0) (2026-12-08)
 
 
