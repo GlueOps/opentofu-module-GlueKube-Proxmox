@@ -99,8 +99,9 @@ resource "proxmox_virtual_environment_vm" "bastion" {
   }
 
   network_device {
-    bridge = var.proxmox_config.networks.public.name
-    model  = "virtio"
+    bridge      = var.proxmox_config.networks.public.name
+    model       = "virtio"
+    mac_address = var.bastion.public_mac_address
   }
 
   agent {
