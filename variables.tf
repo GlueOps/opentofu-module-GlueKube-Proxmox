@@ -35,10 +35,17 @@ variable "bastion" {
     public_mac_address = optional(string)
     # Proxmox datastore for the VM's disk and EFI disk.
     datastore_id = optional(string, "local")
+    # Format of the VM's disk and EFI disk.
+    file_format = optional(string, "qcow2")
     # Proxmox datastore for the cloud-init seed ISO; it needs the iso content type.
     cloud_init_datastore_id = optional(string, "local")
     cloud_init              = optional(string) # removed in 0.7.0; kept only to reject it
   })
+
+  validation {
+    condition     = contains(["qcow2", "raw"], var.bastion.file_format)
+    error_message = "bastion.file_format must be either 'qcow2' or 'raw'."
+  }
 
   validation {
     condition     = contains(["local", "nvme-vms"], var.bastion.datastore_id)
@@ -120,10 +127,17 @@ variable "node_pools" {
     public_mac_addresses = optional(list(string), [])
     # Proxmox datastore for the nodes' disks and EFI disks.
     datastore_id = optional(string, "local")
+    # Format of the nodes' disks and EFI disks.
+    file_format = optional(string, "qcow2")
     # Proxmox datastore for the nodes' cloud-init seed ISOs; it needs the iso content type.
     cloud_init_datastore_id = optional(string, "local")
     cloud_init              = optional(string) # removed in 0.7.0; kept only to reject it
   }))
+
+  validation {
+    condition     = alltrue([for np in var.node_pools : contains(["qcow2", "raw"], np.file_format)])
+    error_message = "Each node pool file_format must be either 'qcow2' or 'raw'."
+  }
 
   validation {
     condition     = alltrue([for np in var.node_pools : contains(["local", "nvme-vms"], np.datastore_id)])

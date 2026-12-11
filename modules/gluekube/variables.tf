@@ -108,3 +108,14 @@ variable "cloud_init_datastore_id" {
     error_message = "cloud_init_datastore_id must be either 'local' or 'nvme-files'."
   }
 }
+
+variable "file_format" {
+  type        = string
+  description = "Format of the nodes' disks and EFI disks."
+  default     = "qcow2"
+
+  validation {
+    condition     = contains(["qcow2", "raw"], var.file_format)
+    error_message = "file_format must be either 'qcow2' or 'raw'."
+  }
+}
