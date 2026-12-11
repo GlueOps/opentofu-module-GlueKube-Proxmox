@@ -72,7 +72,7 @@ resource "proxmox_virtual_environment_vm" "bastion" {
   }
 
   disk {
-    datastore_id = "local"
+    datastore_id = var.bastion.datastore_id
     import_from  = "local:import/noble-server-cloudimg-amd64.qcow2"
     interface    = "virtio0"
     iothread     = true
@@ -81,7 +81,7 @@ resource "proxmox_virtual_environment_vm" "bastion" {
   }
 
   efi_disk {
-    datastore_id = "local"
+    datastore_id = var.bastion.datastore_id
     file_format  = "qcow2"
     type         = "4m"
   }
