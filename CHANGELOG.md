@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.9.0...v0.10.0) (2026-12-11)
+
+
+### Features
+
+* configurable datastore for the cloud-init seed ISO ([#96](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/96)) ([fb28799](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/fb2879968c8d66893329a755ec47a2f2ef69a875))
+
 ## [0.9.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.8.0...v0.9.0) (2026-12-11)
 
 
