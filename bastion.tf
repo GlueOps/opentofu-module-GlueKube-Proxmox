@@ -124,7 +124,7 @@ resource "proxmox_cloudinit_bootstrap" "bastion" {
   count = local.bastion_count
 
   vm_id        = proxmox_virtual_environment_vm.bastion[0].vm_id
-  datastore_id = "local"
+  datastore_id = var.bastion.cloud_init_datastore_id
   file_name    = "${var.autoglue.autoglue_cluster_name}-bastion-cloud-init.iso"
 
   user_data = module.bastion_cloud_init[0].user_data
@@ -143,7 +143,7 @@ resource "proxmox_cloudinit_bootstrap" "bastion" {
   lifecycle {
     replace_triggered_by = [proxmox_virtual_environment_vm.bastion[0].id]
     # The seed only applies on first boot, and bpg/proxmox fails the apply when it changes; new VMs get the current one.
-    ignore_changes = [user_data, network_config]
+    ignore_changes = [user_data, network_config, datastore_id]
   }
 }
 

@@ -97,3 +97,14 @@ variable "datastore_id" {
     error_message = "datastore_id must be either 'local' or 'nvme-vms'."
   }
 }
+
+variable "cloud_init_datastore_id" {
+  type        = string
+  description = "Proxmox datastore for the nodes' cloud-init seed ISOs. It needs the iso content type."
+  default     = "local"
+
+  validation {
+    condition     = contains(["local", "nvme-files"], var.cloud_init_datastore_id)
+    error_message = "cloud_init_datastore_id must be either 'local' or 'nvme-files'."
+  }
+}

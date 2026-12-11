@@ -138,7 +138,7 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
 resource "proxmox_cloudinit_bootstrap" "node" {
   for_each     = local.nodes
   vm_id        = proxmox_virtual_environment_vm.cluster_node[each.key].vm_id
-  datastore_id = "local"
+  datastore_id = var.cloud_init_datastore_id
   # Starts with the cluster name, so the e2e nuke matches leftovers by cluster.
   file_name = "${var.cluster_name}-${var.role}-${var.name}-${each.key}-cloud-init.iso"
 
@@ -158,7 +158,7 @@ resource "proxmox_cloudinit_bootstrap" "node" {
   lifecycle {
     replace_triggered_by = [proxmox_virtual_environment_vm.cluster_node[each.key].id]
     # The seed only applies on first boot, and bpg/proxmox fails the apply when it changes; new VMs get the current one.
-    ignore_changes = [user_data, network_config]
+    ignore_changes = [user_data, network_config, datastore_id]
   }
 }
 

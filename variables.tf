@@ -35,12 +35,19 @@ variable "bastion" {
     public_mac_address = optional(string)
     # Proxmox datastore for the VM's disk and EFI disk.
     datastore_id = optional(string, "local")
-    cloud_init   = optional(string) # removed in 0.7.0; kept only to reject it
+    # Proxmox datastore for the cloud-init seed ISO; it needs the iso content type.
+    cloud_init_datastore_id = optional(string, "local")
+    cloud_init              = optional(string) # removed in 0.7.0; kept only to reject it
   })
 
   validation {
     condition     = contains(["local", "nvme-vms"], var.bastion.datastore_id)
     error_message = "bastion.datastore_id must be either 'local' or 'nvme-vms'."
+  }
+
+  validation {
+    condition     = contains(["local", "nvme-files"], var.bastion.cloud_init_datastore_id)
+    error_message = "bastion.cloud_init_datastore_id must be either 'local' or 'nvme-files'."
   }
 
   validation {
@@ -113,12 +120,19 @@ variable "node_pools" {
     public_mac_addresses = optional(list(string), [])
     # Proxmox datastore for the nodes' disks and EFI disks.
     datastore_id = optional(string, "local")
-    cloud_init   = optional(string) # removed in 0.7.0; kept only to reject it
+    # Proxmox datastore for the nodes' cloud-init seed ISOs; it needs the iso content type.
+    cloud_init_datastore_id = optional(string, "local")
+    cloud_init              = optional(string) # removed in 0.7.0; kept only to reject it
   }))
 
   validation {
     condition     = alltrue([for np in var.node_pools : contains(["local", "nvme-vms"], np.datastore_id)])
     error_message = "Each node pool datastore_id must be either 'local' or 'nvme-vms'."
+  }
+
+  validation {
+    condition     = alltrue([for np in var.node_pools : contains(["local", "nvme-files"], np.cloud_init_datastore_id)])
+    error_message = "Each node pool cloud_init_datastore_id must be either 'local' or 'nvme-files'."
   }
 
   validation {
