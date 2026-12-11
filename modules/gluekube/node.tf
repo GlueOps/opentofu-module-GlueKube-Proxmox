@@ -81,7 +81,7 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
   }
 
   disk {
-    datastore_id = "local"
+    datastore_id = var.datastore_id
     import_from  = "local:import/noble-server-cloudimg-amd64.qcow2"
     interface    = "virtio0"
     iothread     = true
@@ -90,7 +90,7 @@ resource "proxmox_virtual_environment_vm" "cluster_node" {
   }
 
   efi_disk {
-    datastore_id = "local"
+    datastore_id = var.datastore_id
     file_format  = "qcow2"
     type         = "4m"
   }
