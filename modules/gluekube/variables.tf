@@ -122,6 +122,6 @@ variable "file_format" {
 
 variable "bastion_id" {
   type        = string
-  description = "ID of the bastion's bootstrap. The pool is only created once it exists; null when there is no bastion."
+  description = "ID of the bastion's VM. The pool is only created once it exists; null when there is no bastion."
   default     = null
 }

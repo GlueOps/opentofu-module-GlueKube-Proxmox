@@ -11,8 +11,9 @@ locals {
   vm_id_prefix = 100 + parseint(substr(sha256(var.captain_domain), 0, 8), 16) % 900
 }
 
-# Holds the pool back until the bastion has booted, so the bastion gets its Waggle placement and
-# its VM first. Its input is null when there is no bastion.
+# Holds the pool back until the bastion's VM exists, so the bastion gets its Waggle placement and
+# its VM first; its boot and cloud-init then run in parallel with the pool. Its input is null when
+# there is no bastion.
 resource "terraform_data" "after_bastion" {
   input = var.bastion_id
 }

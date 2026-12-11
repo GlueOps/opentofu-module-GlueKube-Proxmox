@@ -18,7 +18,7 @@ module "node_pool" {
   datastore_id            = each.value.datastore_id
   cloud_init_datastore_id = each.value.cloud_init_datastore_id
   file_format             = each.value.file_format
-  bastion_id              = one(proxmox_cloudinit_bootstrap.bastion[*].id)
+  bastion_id              = one(proxmox_virtual_environment_vm.bastion[*].id)
 }
 
 resource "autoglue_cluster_node_pools" "autoglue_cluster_node_pools" {
