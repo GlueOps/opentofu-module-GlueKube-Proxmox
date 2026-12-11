@@ -17,6 +17,7 @@ module "node_pool" {
   public_mac_addresses    = each.value.public_mac_addresses
   datastore_id            = each.value.datastore_id
   cloud_init_datastore_id = each.value.cloud_init_datastore_id
+  file_format             = each.value.file_format
 }
 
 resource "autoglue_cluster_node_pools" "autoglue_cluster_node_pools" {
