@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.10.0...v0.11.0) (2026-12-11)
+
+
+### Features
+
+* configurable file format for the bastion and node pool disks ([#98](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/98)) ([cc1d719](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/cc1d7196d3fd71669e8f176a2397eacadd3d11fc))
+
 ## [0.10.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.9.0...v0.10.0) (2026-12-11)
 
 
