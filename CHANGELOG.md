@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.8.0...v0.9.0) (2026-12-11)
+
+
+### Features
+
+* configurable datastore for the bastion and node pool disks ([#94](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/94)) ([7258500](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/72585002e88009392a756b8979b03b17415fbbcd))
+
 ## [0.8.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.7.0...v0.8.0) (2026-12-10)
 
 
