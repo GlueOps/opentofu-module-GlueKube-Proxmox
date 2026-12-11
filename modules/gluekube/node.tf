@@ -11,7 +11,16 @@ locals {
   vm_id_prefix = 100 + parseint(substr(sha256(var.captain_domain), 0, 8), 16) % 900
 }
 
+# Holds the pool back until the bastion has booted, so the bastion gets its Waggle placement and
+# its VM first. Its input is null when there is no bastion.
+resource "terraform_data" "after_bastion" {
+  input = var.bastion_id
+}
+
 module "waggle" {
+  # Every VM of the pool is placed through this module, so the VMs wait too.
+  depends_on = [terraform_data.after_bastion]
+
   source               = "../waggle"
   pool_name            = "${var.cluster_name}-${var.name}-${var.role}"
   slot_id              = data.waggle_slots.available_slots.id
