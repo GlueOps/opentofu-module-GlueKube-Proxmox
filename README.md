@@ -17,11 +17,11 @@ module "captain" {
   waggle_datacenter_id = var.waggle_datacenter_id
 
   cluster_metadata = {
-    calico_network_calico_cidr = "172.16.0.0/16"
+    calico_network_calico_cidr = var.calico_config.calico_network_calico_cidr # from terraform/gluekube/.tfvars
     network_service_cidr       = "192.168.0.0/16"
     cloud                      = "proxmox"
     cloud_vars = {
-      calico_node_address_autodetection_v4 = "10.62.0.0/15"
+      calico_node_address_autodetection_v4 = var.calico_config.calico_node_address_autodetection_v4 # from terraform/gluekube/.tfvars
     }
   }
 
