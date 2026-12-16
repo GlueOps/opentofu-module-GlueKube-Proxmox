@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.11.0...v0.11.1) (2026-12-16)
+
+
+### Documentation
+
+* reference calico_config from the captain tfvars in the example ([#104](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/issues/104)) ([8d14c03](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/commit/8d14c03a7e0e56a3c23875da3ceb7d4840830b33))
+
 ## [0.11.0](https://github.com/GlueOps/opentofu-module-GlueKube-Proxmox/compare/v0.10.0...v0.11.0) (2026-12-11)
 
 
