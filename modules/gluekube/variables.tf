@@ -119,3 +119,9 @@ variable "file_format" {
     error_message = "file_format must be either 'qcow2' or 'raw'."
   }
 }
+
+variable "bastion_id" {
+  type        = string
+  description = "ID of the bastion's VM. The pool is only created once it exists; null when there is no bastion."
+  default     = null
+}
